@@ -1,0 +1,12 @@
+# Ambiente virtual
+.venv/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+
+# Configurações locais
+.streamlit/secrets.toml
+
+# Ambiente
+.env
