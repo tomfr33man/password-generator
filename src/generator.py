@@ -1,5 +1,8 @@
 """Módulo responsável pela geração de senhas."""
 
+import secrets
+import string
+
 
 def generate_password(
     length: int = 16,
@@ -10,7 +13,8 @@ def generate_password(
 ) -> str:
     """Gera e retorna uma senha aleatória e segura.
 
-    A lógica de geração ainda será implementada.
+    Garante pelo menos um caractere de cada categoria selecionada e
+    utiliza geração criptograficamente segura via ``secrets``.
 
     Args:
         length: Quantidade de caracteres da senha gerada. Padrão: 16.
@@ -23,6 +27,34 @@ def generate_password(
         str: A senha gerada.
 
     Raises:
-        NotImplementedError: Enquanto a lógica de geração não for implementada.
+        ValueError: Se ``length`` for menor ou igual a zero, se nenhuma categoria
+            estiver selecionada ou se ``length`` for menor que a quantidade de
+            categorias selecionadas.
     """
-    raise NotImplementedError("A lógica de geração de senhas ainda não foi implementada.")
+    if length <= 0:
+        raise ValueError("O comprimento da senha deve ser maior que zero.")
+
+    categories = [
+        (use_uppercase, string.ascii_uppercase),
+        (use_lowercase, string.ascii_lowercase),
+        (use_digits, string.digits),
+        (use_symbols, string.punctuation),
+    ]
+    active_groups = [chars for enabled, chars in categories if enabled]
+
+    if not active_groups:
+        raise ValueError("Pelo menos uma categoria de caracteres deve ser selecionada.")
+
+    if length < len(active_groups):
+        raise ValueError(
+            "O comprimento da senha deve ser maior ou igual ao número de categorias selecionadas."
+        )
+
+    all_chars = "".join(active_groups)
+    password_chars = [secrets.choice(group) for group in active_groups]
+    password_chars.extend(
+        secrets.choice(all_chars) for _ in range(length - len(active_groups))
+    )
+    secrets.SystemRandom().shuffle(password_chars)
+
+    return "".join(password_chars)
